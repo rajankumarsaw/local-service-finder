@@ -226,7 +226,7 @@
         '<div class="detail-item"><span>Experience</span><b>' + (p.exp ? p.exp + " saal" : "Naya") + "</b></div>" +
         '<div class="detail-item"><span>Rate</span><b>' + rateText(p.rate) + "</b></div>" +
         '<div class="detail-item"><span>Kaam ka time</span><b>' + esc(p.hours || "Puchh lo") + "</b></div>" +
-        '<div class="detail-item"><span>Mobile</span><b>' + esc(phoneText(p)) + "</b></div>" +
+        '<div class="detail-item"><span>Mobile</span><b>' + esc(phoneText(p.phone)) + "</b></div>" +
         '<div class="detail-item"><span>Area</span><b>' + esc(p.area) + "</b></div>" +
       "</div>" +
       '<p class="detail-about">' + esc(p.about) + "</p>" +
