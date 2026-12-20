@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kaam Saathi - Local Repair &amp; Service Finder</title>
+<meta name="description" content="Apne area ka mistri, plumber, electrician, AC, mobile ya cycle repair wala dhundho. Area aur kaam se filter karo, seedha call ya WhatsApp karo.">
+<meta name="theme-color" content="#0b3d33">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%230b3d33'/><text x='32' y='43' font-family='Arial,Helvetica,sans-serif' font-size='27' font-weight='700' fill='%23ffffff' text-anchor='middle'>KS</text></svg>">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="site-head">
+  <div class="wrap head-in">
+    <a class="brand" href="./">
+      <span class="brand-mark" aria-hidden="true">KS</span>
+      <span class="brand-txt">
+        <strong>Kaam Saathi</strong>
+        <small>Local Repair &amp; Service Finder</small>
+      </span>
+    </a>
+    <div class="head-actions">
+      <button type="button" class="btn btn-ghost btn-sm" id="btn-add-top">+ Provider jodo</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <h1>Ghar ka kaam, <span>aas-paas ka mistri</span></h1>
+    <p class="lede">Area chuno, kaam chuno, seedha call ya WhatsApp karo. Koi commission nahi.</p>
+
+    <div class="searchbar">
+      <div class="field search-field">
+        <label for="q" class="sr-only">Search</label>
+        <span class="field-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.6-3.6"></path></svg></span>
+        <input id="q" type="search" placeholder="Naam, kaam ya area likho..." autocomplete="off" enterkeyhint="search">
+        <button type="button" id="clear-q" class="clear-q" hidden aria-label="Search saaf karo">&times;</button>
+      </div>
+      <div class="field">
+        <label for="area" class="sr-only">Area</label>
+        <select id="area"></select>
+      </div>
+      <div class="field">
+        <label for="sort" class="sr-only">Sort</label>
+        <select id="sort">
+          <option value="rating">Rating</option>
+          <option value="reviews">Reviews</option>
+          <option value="exp">Experience</option>
+          <option value="name">Naam (A-Z)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="chips" id="service-chips" role="group" aria-label="Kaam chuno"></div>
+  </section>
+
+  <section class="stats" id="stats" aria-label="App ke aankde"></section>
+
+  <p class="demo-note"><b>Sample data:</b> shuru ke 26 provider demo hain, unke number bhi demo. Apne area ka asli provider "+ Provider jodo" se add karo - wo aapke browser me save hota hai.</p>
+
+  <section class="results" aria-labelledby="results-title">
+    <div class="results-head">
+      <h2 id="results-title">Providers</h2>
+      <div class="results-tools">
+        <button type="button" id="btn-saved" class="btn btn-chip" aria-pressed="false">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M12 21s-7.4-4.6-9.2-8.9A5.3 5.3 0 0 1 12 6.6a5.3 5.3 0 0 1 9.2 5.5C19.4 16.4 12 21 12 21z"></path></svg> Saved
+        </button>
+        <button type="button" id="btn-add" class="btn btn-primary btn-sm">+ Provider jodo</button>
+      </div>
+    </div>
+    <p class="count-line" id="count-line" aria-live="polite"></p>
+    <div class="grid" id="grid"></div>
+    <div class="empty" id="empty" hidden>
+      <p class="empty-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.6-3.6"></path><path d="M8.5 11.5h5"></path></svg></p>
+      <h3>Kuch nahi mila</h3>
+      <p>Filter hata ke dekho, ya apne area ka provider khud add kar do.</p>
+      <div class="empty-actions">
+        <button type="button" class="btn btn-ghost" id="btn-reset">Filter reset karo</button>
+        <button type="button" class="btn btn-primary" id="btn-add-2">+ Provider jodo</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="how" aria-labelledby="how-title">
+    <h2 id="how-title">Kaam kaise hota hai</h2>
+    <ol class="how-list">
+      <li><b>1. Kaam chuno</b><span>Mistri, plumber, electrician, AC, mobile, cycle - jo chahiye.</span></li>
+      <li><b>2. Area chuno</b><span>Apna gaon, mohalla ya kasba. Paas wala pehle dikhega.</span></li>
+      <li><b>3. Call ya WhatsApp</b><span>Seedha baat karo, rate aur time khud tay karo.</span></li>
+    </ol>
+  </section>
+
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <p class="foot-note"><b>Note:</b> ye demo project hai. Shuru ke providers sample data hain (number bhi sample hai), taaki app chalta dikhe. Apne area ke asli provider "+ Provider jodo" se add karo - wo aapke hi browser me save rehte hain.</p>
+    <p class="foot-meta">Kaam Saathi &middot; Local Repair &amp; Service Finder &middot; Bihar</p>
+  </div>
+</footer>
+
+<!-- Detail modal -->
+<div class="modal" id="detail-modal" hidden>
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="detail-name">
+    <button type="button" class="modal-x" data-close aria-label="Band karo">&times;</button>
+    <div id="detail-body"></div>
+  </div>
+</div>
+
+<!-- Add provider modal -->
+<div class="modal" id="add-modal" hidden>
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="add-title">
+    <button type="button" class="modal-x" data-close aria-label="Band karo">&times;</button>
+    <h2 id="add-title">Naya provider jodo</h2>
+    <p class="modal-sub">Jo details bharoge wo isi browser me save hongi. Koi server nahi.</p>
+    <form id="add-form" novalidate>
+      <div class="form-row">
+        <label for="f-name">Naam <span class="req">*</span></label>
+        <input id="f-name" name="name" type="text" placeholder="Jaise: Ramesh Kumar" required maxlength="60">
+      </div>
+      <div class="form-row two">
+        <div>
+          <label for="f-service">Kaam <span class="req">*</span></label>
+          <select id="f-service" name="service" required></select>
+        </div>
+        <div>
+          <label for="f-area">Area <span class="req">*</span></label>
+          <select id="f-area" name="area" required></select>
+        </div>
+      </div>
+      <div class="form-row" id="new-area-row" hidden>
+        <label for="f-new-area">Naya area ka naam</label>
+        <input id="f-new-area" name="newArea" type="text" placeholder="Jaise: Sonpur" maxlength="40">
+      </div>
+      <div class="form-row two">
+        <div>
+          <label for="f-phone">Mobile number <span class="req">*</span></label>
+          <input id="f-phone" name="phone" type="tel" inputmode="numeric" placeholder="10 digit number" required maxlength="10">
+        </div>
+        <div>
+          <label for="f-exp">Kitne saal ka experience</label>
+          <input id="f-exp" name="exp" type="number" min="0" max="60" placeholder="Jaise: 8">
+        </div>
+      </div>
+      <div class="form-row two">
+        <div>
+          <label for="f-rate">Rate (&#8377; se shuru)</label>
+          <input id="f-rate" name="rate" type="number" min="0" max="100000" placeholder="Jaise: 200">
+        </div>
+        <div>
+          <label for="f-hours">Kaam ka time</label>
+          <input id="f-hours" name="hours" type="text" placeholder="Jaise: Subah 8 - shaam 7" maxlength="40">
+        </div>
+      </div>
+      <div class="form-row">
+        <label for="f-about">Kaam ki detail</label>
+        <textarea id="f-about" name="about" rows="3" placeholder="Kya kya kaam karta hai, kis area me jaata hai..." maxlength="240"></textarea>
+      </div>
+      <p class="form-error" id="form-error" hidden></p>
+      <div class="form-actions">
+        <button type="button" class="btn btn-ghost" data-close>Cancel</button>
+        <button type="submit" class="btn btn-primary">Save karo</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
