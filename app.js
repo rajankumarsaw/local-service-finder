@@ -100,7 +100,7 @@
   function allProviders() { return SEED_PROVIDERS.concat(state.mine); }
   function areaOptions() {
     var set = {};
-    AREAS.forEach(function (a) { set[a] = 1; });
+    AREAS.forEach(function (a) { set[a.id] = 1; });
     state.mine.forEach(function (p) { if (p.area) set[p.area] = 1; });
     return Object.keys(set).sort(function (a, b) { return a.localeCompare(b); });
   }
@@ -171,7 +171,7 @@
         '<button type="button" class="save" data-save="' + esc(p.id) + '" aria-pressed="' + isSaved(p.id) +
           '" aria-label="' + saveLabel + '" title="' + saveLabel + '">' + ICON_HEART + '</button>' +
       "</div>" +
-      '<p class="card-about">' + esc(p.about) + "</p>" +
+      '<p class="card-about">' + esc(L(p.about)) + "</p>" +
       '<ul class="meta">' +
         '<li class="rating"><span class="star" aria-hidden="true">\u2605</span> ' + Number(p.rating).toFixed(1) +
           " <span>(" + p.reviews + ")</span></li>" +
@@ -251,7 +251,7 @@
         '<div class="detail-item"><span>' + esc(t("detail.mobile")) + "</span><b>" + esc(phoneText(p.phone)) + "</b></div>" +
         '<div class="detail-item"><span>' + esc(t("detail.area")) + "</span><b>" + esc(areaLabel(p.area)) + "</b></div>" +
       "</div>" +
-      '<p class="detail-about">' + esc(p.about) + "</p>" +
+      '<p class="detail-about">' + esc(L(p.about)) + "</p>" +
       '<div class="detail-actions">' +
         '<a class="btn btn-call" href="' + esc(telHref(p)) + '">' + ICON_PHONE + " " + esc(t("detail.call")) + "</a>" +
         '<a class="btn btn-wa" href="' + esc(waHref(p)) + '" target="_blank" rel="noopener">' + ICON_WA + ' WhatsApp</a>' +
