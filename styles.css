@@ -392,3 +392,11 @@ input:focus, select:focus, textarea:focus {
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; }
 }
+
+/* ---- header language switch ---- */
+.head-in { gap: 12px; }
+.head-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.lang-switch { display: inline-flex; border: 1px solid rgba(255,255,255,.45); border-radius: 999px; overflow: hidden; }
+.lang-switch button { background: transparent; border: 0; color: inherit; font: inherit; font-size: 12.5px; padding: 5px 12px; cursor: pointer; opacity: .8; }
+.lang-switch button[aria-pressed="true"] { background: rgba(255,255,255,.2); opacity: 1; font-weight: 600; }
+.lang-switch button:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }

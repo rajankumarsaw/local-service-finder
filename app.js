@@ -59,12 +59,31 @@
   }
   function serviceOf(id) {
     for (var i = 0; i < SERVICES.length; i++) if (SERVICES[i].id === id) return SERVICES[i];
-    return { id: id, name: id, icon: "\u{1F527}", about: "" };
+    return { id: id, name: [id, id], icon: "\u{1F527}", about: ["", ""] };
+  }
+  function serviceName(id) { return L(serviceOf(id).name); }
+  function areaLabel(id) {
+    for (var i = 0; i < AREAS.length; i++) if (AREAS[i].id === id) return L(AREAS[i].name);
+    return id;
   }
   function rateText(rate) {
     var n = Number(rate);
-    if (!n) return "Rate puchho";
-    return "\u20B9" + n + " se";
+    if (!n) return t("card.rate.ask");
+    return t("card.rate.from", { n: n });
+  }
+  function hourWord(h) {
+    if (h === 12) return t("hours.noon");
+    if (h < 12) return t("hours.morning", { h: h });
+    if (h < 17) return t("hours.afternoon", { h: h - 12 });
+    if (h < 20) return t("hours.evening", { h: h - 12 });
+    return t("hours.night", { h: h - 12 });
+  }
+  function hoursText(hours) {
+    if (hours == null || hours === "") return "";
+    if (typeof hours === "string") return hours;
+    if (hours.length !== 2) return "";
+    if (hours[1] >= 24) return t("hours.24");
+    return t("hours.range", { a: hourWord(hours[0]), b: hourWord(hours[1]) });
   }
   function phoneText(p) {
     var d = String(p || "").replace(/\D/g, "").slice(-10);
@@ -75,8 +94,7 @@
   function waHref(p) {
     var digits = String(p.phone || "").replace(/\D/g, "");
     if (digits.length === 10) digits = "91" + digits;
-    var msg = "Namaste " + p.name + " ji, mujhe " + serviceOf(p.service).name +
-      " ka kaam karwana hai (" + p.area + "). Aaj available ho? - Kaam Saathi app se";
+    var msg = t("wa.greeting", { name: p.name, service: serviceName(p.service), area: areaLabel(p.area) });
     return "https://wa.me/" + digits + "?text=" + encodeURIComponent(msg);
   }
   function allProviders() { return SEED_PROVIDERS.concat(state.mine); }
@@ -96,7 +114,9 @@
       if (state.area !== "all" && p.area !== state.area) return false;
       if (state.savedOnly && !isSaved(p.id)) return false;
       if (!q) return true;
-      var hay = [p.name, p.area, serviceOf(p.service).name, p.about, p.hours]
+      var svc = serviceOf(p.service);
+      var hay = [p.name, p.area, areaLabel(p.area), svc.name.join(" "),
+        Array.isArray(p.about) ? p.about.join(" ") : p.about, hoursText(p.hours)]
         .join(" ").toLowerCase();
       return hay.indexOf(q) !== -1;
     });
@@ -116,11 +136,11 @@
     all.forEach(function (p) { counts[p.service] = (counts[p.service] || 0) + 1; });
 
     var html = '<button type="button" class="chip" data-service="all" aria-pressed="' +
-      (state.service === "all") + '">Sab <span class="chip-count">' + all.length + "</span></button>";
+      (state.service === "all") + '">' + esc(t("chips.all")) + ' <span class="chip-count">' + all.length + "</span></button>";
     SERVICES.forEach(function (s) {
       if (!counts[s.id]) return;
       html += '<button type="button" class="chip" data-service="' + esc(s.id) + '" aria-pressed="' +
-        (state.service === s.id) + '">' + esc(s.name) +
+        (state.service === s.id) + '">' + esc(L(s.name)) +
         ' <span class="chip-count">' + counts[s.id] + "</span></button>";
     });
     el.chips.innerHTML = html;
@@ -131,22 +151,22 @@
     var svc = {};
     all.forEach(function (p) { svc[p.service] = 1; });
     el.stats.innerHTML =
-      '<div class="stat"><b>' + all.length + "</b><span>Providers</span></div>" +
-      '<div class="stat"><b>' + Object.keys(svc).length + "</b><span>Kaam ke type</span></div>" +
-      '<div class="stat"><b>' + areaOptions().length + "</b><span>Area</span></div>";
+      '<div class="stat"><b>' + all.length + "</b><span>" + esc(t("stats.providers")) + "</span></div>" +
+      '<div class="stat"><b>' + Object.keys(svc).length + "</b><span>" + esc(t("stats.types")) + "</span></div>" +
+      '<div class="stat"><b>' + areaOptions().length + "</b><span>" + esc(t("stats.areas")) + "</span></div>";
   }
 
   function cardHTML(p) {
     var s = serviceOf(p.service);
-    var mine = p.mine ? '<span class="mine-tag">Aapka</span>' : "";
-    var tick = p.verified ? '<span class="tick" title="Verified" aria-label="Verified">\u2713</span>' : "";
-    var saveLabel = isSaved(p.id) ? "Saved se hatao" : "Save karo";
+    var mine = p.mine ? '<span class="mine-tag">' + esc(t("card.yours")) + '</span>' : "";
+    var tick = p.verified ? '<span class="tick" title="' + esc(t("card.verified")) + '" aria-label="' + esc(t("card.verified")) + '">\u2713</span>' : "";
+    var saveLabel = isSaved(p.id) ? t("card.unsave") : t("card.save");
     return '<article class="card" data-id="' + esc(p.id) + '">' +
       '<div class="card-top">' +
         '<div class="avatar" aria-hidden="true">' + initials(p.name) + "</div>" +
         '<div class="card-id">' +
           '<h3 class="card-name">' + esc(p.name) + tick + mine + "</h3>" +
-          '<p class="card-sub">' + esc(s.name) + " \u00B7 " + esc(p.area) + "</p>" +
+          '<p class="card-sub">' + esc(L(s.name)) + " \u00B7 " + esc(areaLabel(p.area)) + "</p>" +
         "</div>" +
         '<button type="button" class="save" data-save="' + esc(p.id) + '" aria-pressed="' + isSaved(p.id) +
           '" aria-label="' + saveLabel + '" title="' + saveLabel + '">' + ICON_HEART + '</button>' +
@@ -155,27 +175,27 @@
       '<ul class="meta">' +
         '<li class="rating"><span class="star" aria-hidden="true">\u2605</span> ' + Number(p.rating).toFixed(1) +
           " <span>(" + p.reviews + ")</span></li>" +
-        (p.exp ? "<li>" + p.exp + " saal</li>" : "") +
-        "<li>" + rateText(p.rate) + "</li>" +
-        (p.hours ? "<li>" + esc(p.hours) + "</li>" : "") +
+        (p.exp ? "<li>" + esc(t("card.years", { n: p.exp })) + "</li>" : "") +
+        "<li>" + esc(rateText(p.rate)) + "</li>" +
+        (hoursText(p.hours) ? "<li>" + esc(hoursText(p.hours)) + "</li>" : "") +
       "</ul>" +
       '<div class="card-actions">' +
-        '<a class="btn btn-call" href="' + esc(telHref(p)) + '">' + ICON_PHONE + ' Call</a>' +
+        '<a class="btn btn-call" href="' + esc(telHref(p)) + '">' + ICON_PHONE + " " + esc(t("card.call")) + "</a>" +
         '<a class="btn btn-wa" href="' + esc(waHref(p)) + '" target="_blank" rel="noopener">' + ICON_WA + ' WhatsApp</a>' +
-        '<button type="button" class="btn btn-detail" data-detail="' + esc(p.id) + '">Detail</button>' +
+        '<button type="button" class="btn btn-detail" data-detail="' + esc(p.id) + '">' + esc(t("card.detail")) + "</button>" +
       "</div>" +
     "</article>";
   }
 
   function countLine(list) {
     var bits = [];
-    if (state.service !== "all") bits.push(serviceOf(state.service).name);
-    if (state.area !== "all") bits.push(state.area);
-    if (state.savedOnly) bits.push("sirf saved");
+    if (state.service !== "all") bits.push(serviceName(state.service));
+    if (state.area !== "all") bits.push(areaLabel(state.area));
+    if (state.savedOnly) bits.push(t("count.savedonly"));
     if (state.q.trim()) bits.push('"' + state.q.trim() + '"');
     var tail = bits.length ? " \u00B7 " + bits.join(" \u00B7 ") : "";
-    if (!list.length) return "Koi provider nahi mila" + tail;
-    return list.length + (list.length === 1 ? " provider mila" : " providers mile") + tail;
+    if (!list.length) return t("count.none") + tail;
+    return t(list.length === 1 ? "count.one" : "count.many", { n: list.length }) + tail;
   }
 
   function render() {
@@ -185,7 +205,7 @@
     el.empty.hidden = list.length > 0;
     el.grid.hidden = list.length === 0;
     el.savedBtn.setAttribute("aria-pressed", state.savedOnly ? "true" : "false");
-    el.resultsTitle.textContent = state.savedOnly ? "Saved providers" : "Providers";
+    el.resultsTitle.textContent = state.savedOnly ? t("results.saved") : t("results.title");
   }
 
   function renderAll() { renderChips(); renderStats(); render(); }
@@ -211,32 +231,34 @@
     allProviders().forEach(function (x) { if (x.id === id) p = x; });
     if (!p) return;
     var s = serviceOf(p.service);
-    var tick = p.verified ? ' <span class="tick" title="Verified">\u2713</span>' : "";
+    var tick = p.verified ? ' <span class="tick" title="' + esc(t("card.verified")) + '">\u2713</span>' : "";
     var deleteBtn = p.mine ? '<button type="button" class="btn btn-danger" data-delete="' + esc(p.id) +
-      '">Hatao</button>' : "";
+      '">' + esc(t("detail.remove")) + "</button>" : "";
     el.detailBody.innerHTML =
       '<div class="detail-head">' +
         '<div class="avatar" aria-hidden="true">' + initials(p.name) + "</div>" +
         "<div><h2>" + esc(p.name) + tick + "</h2>" +
-        '<p class="detail-sub">' + esc(s.name) + " \u00B7 " + esc(p.area) + "</p></div>" +
+        '<p class="detail-sub">' + esc(L(s.name)) + " \u00B7 " + esc(areaLabel(p.area)) + "</p></div>" +
       "</div>" +
       '<div class="detail-grid">' +
-        '<div class="detail-item"><span>Rating</span><b>\u2605 ' + Number(p.rating).toFixed(1) +
+        '<div class="detail-item"><span>' + esc(t("detail.rating")) + '</span><b>\u2605 ' + Number(p.rating).toFixed(1) +
           " (" + p.reviews + ")</b></div>" +
-        '<div class="detail-item"><span>Experience</span><b>' + (p.exp ? p.exp + " saal" : "Naya") + "</b></div>" +
-        '<div class="detail-item"><span>Rate</span><b>' + rateText(p.rate) + "</b></div>" +
-        '<div class="detail-item"><span>Kaam ka time</span><b>' + esc(p.hours || "Puchh lo") + "</b></div>" +
-        '<div class="detail-item"><span>Mobile</span><b>' + esc(phoneText(p.phone)) + "</b></div>" +
-        '<div class="detail-item"><span>Area</span><b>' + esc(p.area) + "</b></div>" +
+        '<div class="detail-item"><span>' + esc(t("detail.exp")) + "</span><b>" +
+          (p.exp ? esc(t("card.years", { n: p.exp })) : esc(t("detail.exp.new"))) + "</b></div>" +
+        '<div class="detail-item"><span>' + esc(t("detail.rate")) + "</span><b>" + esc(rateText(p.rate)) + "</b></div>" +
+        '<div class="detail-item"><span>' + esc(t("detail.hours")) + "</span><b>" +
+          esc(hoursText(p.hours) || t("detail.hours.ask")) + "</b></div>" +
+        '<div class="detail-item"><span>' + esc(t("detail.mobile")) + "</span><b>" + esc(phoneText(p.phone)) + "</b></div>" +
+        '<div class="detail-item"><span>' + esc(t("detail.area")) + "</span><b>" + esc(areaLabel(p.area)) + "</b></div>" +
       "</div>" +
       '<p class="detail-about">' + esc(p.about) + "</p>" +
       '<div class="detail-actions">' +
-        '<a class="btn btn-call" href="' + esc(telHref(p)) + '">' + ICON_PHONE + ' Call karo</a>' +
+        '<a class="btn btn-call" href="' + esc(telHref(p)) + '">' + ICON_PHONE + " " + esc(t("detail.call")) + "</a>" +
         '<a class="btn btn-wa" href="' + esc(waHref(p)) + '" target="_blank" rel="noopener">' + ICON_WA + ' WhatsApp</a>' +
         deleteBtn +
       "</div>" +
-      (p.mine ? '<p class="detail-note">Ye provider aapne add kiya hai, sirf aapke browser me save hai.</p>'
-              : '<p class="detail-note">Sample data - number demo hai, call nahi lagega. Asli provider "+ Provider jodo" se add karo.</p>');
+      (p.mine ? '<p class="detail-note">' + esc(t("detail.note.mine")) + "</p>"
+              : '<p class="detail-note">' + esc(t("detail.note.demo")) + "</p>");
     openModal(el.detailModal);
   }
 
@@ -251,12 +273,12 @@
 
   function fillAddSelects() {
     el.fService.innerHTML = SERVICES.map(function (s) {
-      return '<option value="' + esc(s.id) + '">' + esc(s.name) + "</option>";
+      return '<option value="' + esc(s.id) + '">' + esc(L(s.name)) + "</option>";
     }).join("");
     var areas = areaOptions();
     el.fArea.innerHTML = areas.map(function (a) {
-      return '<option value="' + esc(a) + '">' + esc(a) + "</option>";
-    }).join("") + '<option value="__new">+ Naya area likho</option>';
+      return '<option value="' + esc(a) + '">' + esc(areaLabel(a)) + "</option>";
+    }).join("") + '<option value="__new">' + esc(t("add.newarea.opt")) + "</option>";
     if (state.area !== "all" && areas.indexOf(state.area) !== -1) el.fArea.value = state.area;
     if (state.service !== "all") el.fService.value = state.service;
   }
@@ -303,7 +325,7 @@
         var id = saveBtn.getAttribute("data-save");
         if (isSaved(id)) delete state.saved[id]; else state.saved[id] = 1;
         saveSaved(); render();
-        toast(isSaved(id) ? "Saved me daal diya" : "Saved se hata diya");
+        toast(isSaved(id) ? t("toast.saved") : t("toast.unsaved"));
         return;
       }
       var detailBtn = e.target.closest("[data-detail]");
@@ -316,7 +338,7 @@
       if (!del) return;
       var id = del.getAttribute("data-delete");
       state.mine = state.mine.filter(function (p) { return p.id !== id; });
-      saveMine(); closeAll(); renderAll(); toast("Provider hata diya");
+      saveMine(); closeAll(); renderAll(); toast(t("toast.removed"));
     });
     [el.addBtn, el.addBtnTop, el.addBtn2].forEach(function (b) {
       if (b) b.addEventListener("click", openAdd);
@@ -345,9 +367,9 @@
       var phone = el.fPhone.value.replace(/\D/g, "");
       var area = el.fArea.value === "__new" ? el.fNewArea.value.trim() : el.fArea.value;
       var err = "";
-      if (name.length < 2) err = "Naam likho (kam se kam 2 akshar).";
-      else if (!area) err = "Area chuno ya naya area ka naam likho.";
-      else if (!/^[6-9]\d{9}$/.test(phone)) err = "10 digit ka sahi mobile number dalo (6-9 se shuru).";
+      if (name.length < 2) err = t("add.err.name");
+      else if (!area) err = t("add.err.area");
+      else if (!/^[6-9]\d{9}$/.test(phone)) err = t("add.err.phone");
       if (err) { el.formError.textContent = err; el.formError.hidden = false; return; }
 
       var provider = {
@@ -361,7 +383,7 @@
         exp: Number(el.fExp.value) || 0,
         rate: Number(el.fRate.value) || 0,
         hours: el.fHours.value.trim(),
-        about: el.fAbout.value.trim() || (serviceOf(el.fService.value).name + " ka kaam - " + area + "."),
+        about: el.fAbout.value.trim() || (serviceName(el.fService.value) + " - " + areaLabel(area) + "."),
         verified: false,
         mine: true
       };
@@ -375,10 +397,18 @@
       el.area.value = area;
       closeAll();
       renderAll();
-      toast(name + " jud gaya - list me dekho");
+      toast(t("toast.added", { name: name }));
       var card = el.grid.querySelector('[data-id="' + provider.id + '"]');
       if (card && card.scrollIntoView) card.scrollIntoView({ behavior: "smooth", block: "center" });
     });
+  }
+
+  /* ---------- area select ---------- */
+  function fillAreaSelect() {
+    el.area.innerHTML = '<option value="all">' + esc(t("area.all")) + "</option>" +
+      areaOptions().map(function (a) {
+        return '<option value="' + esc(a) + '">' + esc(areaLabel(a)) + "</option>";
+      }).join("");
   }
 
   /* ---------- init ---------- */
@@ -401,14 +431,20 @@
 
     loadState();
 
-    el.area.innerHTML = '<option value="all">Sabhi area</option>' +
-      areaOptions().map(function (a) { return '<option value="' + esc(a) + '">' + esc(a) + "</option>"; }).join("");
+    fillAreaSelect();
     if (state.area !== "all" && areaOptions().indexOf(state.area) === -1) state.area = "all";
     el.area.value = state.area;
     el.sort.value = state.sort;
 
     bind();
     renderAll();
+
+    document.addEventListener("langchange", function () {
+      fillAreaSelect();
+      el.area.value = state.area;
+      closeAll();
+      renderAll();
+    });
   }
 
   if (document.readyState === "loading") {
