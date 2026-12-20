@@ -1,52 +1,57 @@
 # Kaam Saathi - Local Repair & Service Finder
 
-Ghar ke kaam ke liye aas-paas ka provider dhundhne ka app: mistri, plumber, electrician,
-AC/fridge repair, mobile repair, cycle repair, carpenter, painter, welder, motor/pump,
-tractor aur solar.
+A directory of local repair and service professionals in Bihar, India. Pick your area, pick the work, then call or message the provider directly.
 
-Static site - koi build step nahi, koi server nahi. `index.html` kholo ya GitHub Pages
-par host karo.
+**[Live demo](https://rajankumarsaw.github.io/local-service-finder/)**
+
+![Kaam Saathi screenshot](screenshot.png)
 
 ## Features
 
-- **Service type filter** - 12 kaam ke type, chips me, live count ke saath
-- **Area filter** - Bihar ke 8 area (Sono, Jamui, Khagaria, Begusarai, Lakhisarai,
-  Sheikhpura, Munger, Bhagalpur), aakhri chuna area yaad rehta hai
-- **Search** - naam, kaam, area ya detail se (typing ke saath turant)
-- **Sort** - rating, reviews, experience ya naam
-- **Provider card** - naam, kaam, area, phone, rating, reviews, experience, rate, time
-- **Call aur WhatsApp** - seedha `tel:` link aur WhatsApp par pehle se likha message
-- **Detail view** - poora profile ek modal me
-- **Save (favourites)** - dil ke button se, sirf saved dikhane ka filter
-- **Apna provider jodo** - form se naya provider, browser ke localStorage me save
-- **Mobile-first UI** - 1 column mobile, 2 tablet, 3 desktop; sticky header
+- **Service filter** - 12 kinds of work as chips, each with a live count
+- **Area filter** - 8 areas in Bihar (Sono, Jamui, Khagaria, Begusarai, Lakhisarai, Sheikhpura, Munger, Bhagalpur); the last area you picked is remembered
+- **Search** - by name, work, area or description, filtering as you type
+- **Sort** - by rating, reviews, experience or name
+- **Provider cards** - name, work, area, phone, rating, reviews, experience, rate and response time
+- **Call and WhatsApp** - a `tel:` link and a WhatsApp chat with the message already written
+- **Detail view** - the full profile in a modal
+- **Saved providers** - save with the heart button, then filter to saved only
+- **Add a provider** - a form that stores a new provider in the browser
+- **English and Hindi** - the whole interface switches language from the header
+- **Mobile-first layout** - one column on phones, two on tablets, three on desktop
 
-## Tech
+## Tech stack
 
-- Plain HTML + CSS + JavaScript, koi framework ya dependency nahi
-- Data: `data.js` me seed providers, user ke add kiye providers `localStorage` me
-- Sab kuch browser me chalta hai, koi backend nahi
+- Plain HTML, CSS and JavaScript - no framework, no dependencies, no build step
+- `data.js` holds the seed providers and the bilingual labels; providers you add are kept in `localStorage`
+- Everything runs in the browser, with no backend
 
-## Files
+## Project structure
 
-| File | Kaam |
+| File | Purpose |
 | --- | --- |
-| `index.html` | Page ka structure, modals, form |
-| `styles.css` | Poora design, responsive breakpoints |
-| `data.js` | Services, areas aur 26 seed providers |
-| `app.js` | Search, filter, sort, render, save, add provider |
+| `index.html` | page structure, modals and the add-provider form |
+| `styles.css` | the whole design, including responsive breakpoints |
+| `data.js` | services, areas and the 26 seed providers |
+| `i18n.js` | English and Hindi strings, and the language switch |
+| `app.js` | search, filter, sort, render, save and add provider |
 
-## Chalane ka tarika
+## Run locally
 
 ```bash
-# koi bhi static server
 python3 -m http.server 8000
-# phir http://localhost:8000 kholo
 ```
 
-## Note
+Then open <http://localhost:8000>. There is nothing to install.
 
-Seed providers sample data hain (naam aur number demo). Asli provider "Provider jodo"
-se add karo - wo usi browser me save rehte hain.
+## About the data
 
-Built as a portfolio project.
+The 26 starting providers are sample entries with demo names and numbers. Real providers can be added with **Add provider**; they are stored in that browser only.
+
+## Author
+
+**Rajan Kumar Saw** - B.Tech CSE (IoT), Government Engineering College Khagaria
+
+- GitHub: [@rajankumarsaw](https://github.com/rajankumarsaw)
+- LinkedIn: [rajankumarsaw](https://www.linkedin.com/in/rajankumarsaw)
+- Portfolio: [rajankumarsaw.github.io/portfolio](https://rajankumarsaw.github.io/portfolio/)
